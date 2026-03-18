@@ -130,9 +130,64 @@
   background: #1e1e2e;
 }
 
+/* ─── Folder content (sidebar + diff) ──────────────────────────────── */
+
+.folder-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: row;
+  width: 280px;
+  min-width: 280px;
+  border-right: 1px solid #313244;
+  background: #181825;
+  flex-shrink: 0;
+  transition: width 0.15s ease, min-width 0.15s ease;
+  overflow: hidden;
+}
+
+.sidebar-collapsed {
+  width: 28px;
+  min-width: 28px;
+}
+
+.btn-toggle-tree {
+  width: 28px;
+  min-width: 28px;
+  background: #181825;
+  border: none;
+  border-right: 1px solid #313244;
+  color: #6c7086;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+
+.btn-toggle-tree:hover {
+  color: #cdd6f4;
+  background: #313244;
+}
+
+.sidebar .file-tree {
+  flex: 1;
+  max-height: none;
+  overflow-y: auto;
+  border-bottom: none;
+}
+
 .diff-area {
   flex: 1;
   min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }

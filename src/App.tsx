@@ -58,6 +58,7 @@ export default function App() {
   const [selectedFile, setSelectedFile] = useState<FileNode | null>(null);
   const [selectedDiff, setSelectedDiff] = useState<SelectedDiff | null>(null);
   const [comparing, setComparing] = useState(false);
+  const [treeVisible, setTreeVisible] = useState(true);
 
   // File mode handlers
   const canCompare = fileA.content.trim() !== "" && fileB.content.trim() !== "";
@@ -206,30 +207,41 @@ export default function App() {
             </div>
           </div>
 
-          {folderResult && (
-            <FileTree
-              files={folderResult.tree}
-              stats={folderResult.stats}
-              selectedPath={selectedFile?.path ?? null}
-              onSelect={handleFileSelect}
-            />
-          )}
+          <div className="folder-content">
+            <div className={`sidebar ${treeVisible ? "" : "sidebar-collapsed"}`}>
+              <button
+                className="btn-toggle-tree"
+                onClick={() => setTreeVisible((v) => !v)}
+                title={treeVisible ? "Ocultar árbol" : "Mostrar árbol"}
+              >
+                {treeVisible ? "‹" : "›"}
+              </button>
+              {treeVisible && folderResult && (
+                <FileTree
+                  files={folderResult.tree}
+                  stats={folderResult.stats}
+                  selectedPath={selectedFile?.path ?? null}
+                  onSelect={handleFileSelect}
+                />
+              )}
+            </div>
 
-          <div className="diff-area">
-            {selectedDiff ? (
-              <DiffViewer
-                original={selectedDiff.contentA}
-                modified={selectedDiff.contentB}
-                language={selectedDiff.language}
-                renderSideBySide={viewMode === "split"}
-              />
-            ) : (
-              <div className="diff-placeholder">
-                {folderResult
-                  ? "Click a file in the tree to see its diff"
-                  : "Select two folders above, then click Comparar"}
-              </div>
-            )}
+            <div className="diff-area">
+              {selectedDiff ? (
+                <DiffViewer
+                  original={selectedDiff.contentA}
+                  modified={selectedDiff.contentB}
+                  language={selectedDiff.language}
+                  renderSideBySide={viewMode === "split"}
+                />
+              ) : (
+                <div className="diff-placeholder">
+                  {folderResult
+                    ? "Click a file in the tree to see its diff"
+                    : "Select two folders above, then click Comparar"}
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}

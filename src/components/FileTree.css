@@ -3,9 +3,7 @@
   flex-direction: column;
   background: #181825;
   border-bottom: 1px solid #313244;
-  max-height: 240px;
-  overflow-y: auto;
-  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .tree-stats {
