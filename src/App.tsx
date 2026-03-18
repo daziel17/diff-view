@@ -7,6 +7,9 @@ import { DiffViewer } from "./components/DiffViewer";
 import { FolderPanel } from "./components/FolderPanel";
 import { FileTree } from "./components/FileTree";
 import type { FileNode, FolderStats } from "./components/FileTree";
+import { SettingsModal } from "./components/SettingsModal";
+import { loadSettings, saveSettings } from "./hooks/useSettings";
+import type { Settings } from "./hooks/useSettings";
 import { computeDiffStats } from "./utils/computeDiffStats";
 import "./App.css";
 
@@ -39,6 +42,8 @@ type AppMode = "files" | "folders";
 
 export default function App() {
   const [mode, setMode] = useState<AppMode>("files");
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const [showSettings, setShowSettings] = useState(false);
 
   // File mode state
   const [fileA, setFileA] = useState<FilePanelState>(EMPTY_FILE);
@@ -81,6 +86,8 @@ export default function App() {
       const result = await invoke<FolderCompareResult>("compare_folders", {
         pathA: folderPathA,
         pathB: folderPathB,
+        ignoredDirs: settings.ignoredDirs,
+        ignoredExtensions: settings.ignoredExtensions,
       });
       setFolderResult(result);
     } catch (err) {
@@ -139,7 +146,16 @@ export default function App() {
             Carpetas
           </button>
         </div>
+        <button className="btn-settings" onClick={() => setShowSettings(true)}>⚙</button>
       </header>
+
+      {showSettings && (
+        <SettingsModal
+          settings={settings}
+          onSave={(s) => { saveSettings(s); setSettings(s); }}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
 
       {mode === "files" ? (
         <>

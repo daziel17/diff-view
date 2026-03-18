@@ -20,6 +20,22 @@
 
 /* ─── Tabs ──────────────────────────────────────────────────────────── */
 
+.btn-settings {
+  background: transparent;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  color: #6c7086;
+  font-size: 15px;
+  padding: 4px 10px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.btn-settings:hover {
+  color: #cdd6f4;
+  background: #313244;
+}
+
 .app-tabs {
   display: flex;
   border: 1px solid #313244;

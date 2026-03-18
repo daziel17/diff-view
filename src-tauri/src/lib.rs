@@ -63,15 +63,6 @@ async fn open_folder_dialog(app: tauri::AppHandle) -> Result<Option<String>, Str
 
 // ─── New: compare_folders ───────────────────────────────────────────────────
 
-const IGNORED_DIRS: &[&str] = &[
-    "node_modules", ".git", ".svn", "dist", "build", "target", ".next", ".nuxt",
-];
-
-const BINARY_EXTENSIONS: &[&str] = &[
-    "png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "pdf", "zip", "tar", "gz",
-    "exe", "bin", "dmg", "wasm", "mp4", "mp3", "mov", "avi",
-];
-
 fn hash_file(path: &Path) -> Option<String> {
     let bytes = std::fs::read(path).ok()?;
     let mut hasher = Sha256::new();
@@ -79,7 +70,12 @@ fn hash_file(path: &Path) -> Option<String> {
     Some(format!("{:x}", hasher.finalize()))
 }
 
-fn collect_files(base: &Path, relative: &Path) -> HashMap<String, String> {
+fn collect_files(
+    base: &Path,
+    relative: &Path,
+    ignored_dirs: &[String],
+    ignored_extensions: &[String],
+) -> HashMap<String, String> {
     let mut map = HashMap::new();
     let full_path = base.join(relative);
 
@@ -98,8 +94,8 @@ fn collect_files(base: &Path, relative: &Path) -> HashMap<String, String> {
         };
 
         if entry_path.is_dir() {
-            if !IGNORED_DIRS.contains(&file_name.as_str()) {
-                let sub = collect_files(base, &rel_path);
+            if !ignored_dirs.iter().any(|d| d == &file_name) {
+                let sub = collect_files(base, &rel_path, ignored_dirs, ignored_extensions);
                 map.extend(sub);
             }
         } else {
@@ -108,7 +104,7 @@ fn collect_files(base: &Path, relative: &Path) -> HashMap<String, String> {
                 .and_then(|e| e.to_str())
                 .unwrap_or("")
                 .to_lowercase();
-            if !BINARY_EXTENSIONS.contains(&ext.as_str()) {
+            if !ignored_extensions.iter().any(|e| e == &ext) {
                 if let Some(hash) = hash_file(&entry_path) {
                     map.insert(rel_path.to_string_lossy().to_string(), hash);
                 }
@@ -139,12 +135,17 @@ struct FolderCompareResult {
 }
 
 #[tauri::command]
-fn compare_folders(path_a: String, path_b: String) -> Result<FolderCompareResult, String> {
+fn compare_folders(
+    path_a: String,
+    path_b: String,
+    ignored_dirs: Vec<String>,
+    ignored_extensions: Vec<String>,
+) -> Result<FolderCompareResult, String> {
     let base_a = Path::new(&path_a);
     let base_b = Path::new(&path_b);
 
-    let files_a = collect_files(base_a, Path::new(""));
-    let files_b = collect_files(base_b, Path::new(""));
+    let files_a = collect_files(base_a, Path::new(""), &ignored_dirs, &ignored_extensions);
+    let files_b = collect_files(base_b, Path::new(""), &ignored_dirs, &ignored_extensions);
 
     let mut tree: Vec<FileNode> = Vec::new();
     let mut stats = FolderStats { modified: 0, added: 0, removed: 0 };
