@@ -1,0 +1,9 @@
+.diff-viewer {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.diff-viewer > section {
+  height: 100%;
+}
