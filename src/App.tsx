@@ -1,16 +1,18 @@
 import { useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { FilePanel } from "./components/FilePanel";
 import type { FilePanelState } from "./components/FilePanel";
 import { Toolbar } from "./components/Toolbar";
 import { DiffViewer } from "./components/DiffViewer";
+import { FolderPanel } from "./components/FolderPanel";
+import { FileTree } from "./components/FileTree";
+import type { FileNode, FolderStats } from "./components/FileTree";
 import { computeDiffStats } from "./utils/computeDiffStats";
 import "./App.css";
 
-const EMPTY_FILE: FilePanelState = {
-  name: "",
-  content: "",
-  language: "plaintext",
-};
+// ─── File mode types ────────────────────────────────────────────────────────
+
+const EMPTY_FILE: FilePanelState = { name: "", content: "", language: "plaintext" };
 
 interface DiffState {
   original: string;
@@ -18,65 +20,202 @@ interface DiffState {
   language: string;
 }
 
+// ─── Folder mode types ──────────────────────────────────────────────────────
+
+interface FolderCompareResult {
+  tree: FileNode[];
+  stats: FolderStats;
+}
+
+interface SelectedDiff {
+  contentA: string;
+  contentB: string;
+  language: string;
+}
+
+type AppMode = "files" | "folders";
+
+// ─── App ────────────────────────────────────────────────────────────────────
+
 export default function App() {
+  const [mode, setMode] = useState<AppMode>("files");
+
+  // File mode state
   const [fileA, setFileA] = useState<FilePanelState>(EMPTY_FILE);
   const [fileB, setFileB] = useState<FilePanelState>(EMPTY_FILE);
   const [viewMode, setViewMode] = useState<"split" | "unified">("split");
   const [diff, setDiff] = useState<DiffState | null>(null);
 
-  const canCompare = fileA.content.trim() !== "" && fileB.content.trim() !== "";
-  const stats = diff
-    ? computeDiffStats(diff.original, diff.modified)
-    : null;
+  // Folder mode state
+  const [folderPathA, setFolderPathA] = useState("");
+  const [folderPathB, setFolderPathB] = useState("");
+  const [folderResult, setFolderResult] = useState<FolderCompareResult | null>(null);
+  const [selectedFile, setSelectedFile] = useState<FileNode | null>(null);
+  const [selectedDiff, setSelectedDiff] = useState<SelectedDiff | null>(null);
+  const [comparing, setComparing] = useState(false);
 
-  function handleCompare() {
-    setDiff({
-      original: fileA.content,
-      modified: fileB.content,
-      language: fileA.language,
-    });
+  // File mode handlers
+  const canCompare = fileA.content.trim() !== "" && fileB.content.trim() !== "";
+  const fileStats = diff ? computeDiffStats(diff.original, diff.modified) : null;
+
+  function handleFileCompare() {
+    setDiff({ original: fileA.content, modified: fileB.content, language: fileA.language });
   }
 
-  function handleClear() {
+  function handleFileClear() {
     setFileA(EMPTY_FILE);
     setFileB(EMPTY_FILE);
     setDiff(null);
+  }
+
+  // Folder mode handlers
+  const canFolderCompare = folderPathA !== "" && folderPathB !== "";
+
+  async function handleFolderCompare() {
+    if (!canFolderCompare) return;
+    setComparing(true);
+    setFolderResult(null);
+    setSelectedFile(null);
+    setSelectedDiff(null);
+    try {
+      const result = await invoke<FolderCompareResult>("compare_folders", {
+        pathA: folderPathA,
+        pathB: folderPathB,
+      });
+      setFolderResult(result);
+    } catch (err) {
+      console.error("Folder comparison failed:", err);
+    } finally {
+      setComparing(false);
+    }
+  }
+
+  async function handleFileSelect(file: FileNode) {
+    setSelectedFile(file);
+    setSelectedDiff(null);
+    try {
+      const result = await invoke<{ content_a: string; content_b: string; language: string }>(
+        "read_file_pair",
+        {
+          pathA: folderPathA,
+          pathB: folderPathB,
+          relativePath: file.path,
+          status: file.status,
+        }
+      );
+      setSelectedDiff({
+        contentA: result.content_a,
+        contentB: result.content_b,
+        language: result.language,
+      });
+    } catch (err) {
+      console.error("Failed to read file pair:", err);
+    }
+  }
+
+  function handleFolderClear() {
+    setFolderPathA("");
+    setFolderPathB("");
+    setFolderResult(null);
+    setSelectedFile(null);
+    setSelectedDiff(null);
   }
 
   return (
     <div className="app">
       <header className="app-header">
         <span className="app-title">DiffView</span>
+        <div className="app-tabs">
+          <button
+            className={`tab ${mode === "files" ? "active" : ""}`}
+            onClick={() => setMode("files")}
+          >
+            Archivos
+          </button>
+          <button
+            className={`tab ${mode === "folders" ? "active" : ""}`}
+            onClick={() => setMode("folders")}
+          >
+            Carpetas
+          </button>
+        </div>
       </header>
 
-      <div className="panels-row">
-        <FilePanel label="File A" value={fileA} onChange={setFileA} />
-        <FilePanel label="File B" value={fileB} onChange={setFileB} />
-      </div>
-
-      <Toolbar
-        onCompare={handleCompare}
-        onClear={handleClear}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        stats={stats}
-        canCompare={canCompare}
-      />
-
-      <div className="diff-area">
-        {diff ? (
-          <DiffViewer
-            original={diff.original}
-            modified={diff.modified}
-            language={diff.language}
-            renderSideBySide={viewMode === "split"}
-          />
-        ) : (
-          <div className="diff-placeholder">
-            Load or paste two files above, then click <strong>Compare</strong>
+      {mode === "files" ? (
+        <>
+          <div className="panels-row">
+            <FilePanel label="File A" value={fileA} onChange={setFileA} />
+            <FilePanel label="File B" value={fileB} onChange={setFileB} />
           </div>
-        )}
-      </div>
+          <Toolbar
+            onCompare={handleFileCompare}
+            onClear={handleFileClear}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            stats={fileStats}
+            canCompare={canCompare}
+          />
+          <div className="diff-area">
+            {diff ? (
+              <DiffViewer
+                original={diff.original}
+                modified={diff.modified}
+                language={diff.language}
+                renderSideBySide={viewMode === "split"}
+              />
+            ) : (
+              <div className="diff-placeholder">
+                Load or paste two files above, then click <strong>Compare</strong>
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="folder-panels">
+            <FolderPanel label="Carpeta A" path={folderPathA} onPathChange={setFolderPathA} />
+            <FolderPanel label="Carpeta B" path={folderPathB} onPathChange={setFolderPathB} />
+            <div className="folder-actions">
+              <button
+                className="btn-compare"
+                onClick={handleFolderCompare}
+                disabled={!canFolderCompare || comparing}
+              >
+                {comparing ? "Comparando…" : "Comparar"}
+              </button>
+              <button className="btn-clear" onClick={handleFolderClear}>
+                Limpiar
+              </button>
+            </div>
+          </div>
+
+          {folderResult && (
+            <FileTree
+              files={folderResult.tree}
+              stats={folderResult.stats}
+              selectedPath={selectedFile?.path ?? null}
+              onSelect={handleFileSelect}
+            />
+          )}
+
+          <div className="diff-area">
+            {selectedDiff ? (
+              <DiffViewer
+                original={selectedDiff.contentA}
+                modified={selectedDiff.contentB}
+                language={selectedDiff.language}
+                renderSideBySide={viewMode === "split"}
+              />
+            ) : (
+              <div className="diff-placeholder">
+                {folderResult
+                  ? "Click a file in the tree to see its diff"
+                  : "Select two folders above, then click Comparar"}
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
