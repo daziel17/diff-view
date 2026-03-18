@@ -55,14 +55,14 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <span className="modal-title">Configuración</span>
+          <span className="modal-title">Settings</span>
           <button className="btn-close" onClick={onClose}>×</button>
         </div>
 
         <div className="modal-body">
           {/* Ignored directories */}
           <section className="settings-section">
-            <h3 className="section-title">Carpetas ignoradas</h3>
+            <h3 className="section-title">Ignored folders</h3>
             <ul className="pattern-list">
               {dirs.map((dir) => (
                 <li key={dir} className="pattern-item">
@@ -78,15 +78,15 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 value={newDir}
                 onChange={(e) => setNewDir(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addDir()}
-                placeholder="Ej: coverage"
+                placeholder="e.g. coverage"
               />
-              <button className="btn-add" onClick={addDir}>+ Agregar</button>
+              <button className="btn-add" onClick={addDir}>+ Add</button>
             </div>
           </section>
 
           {/* Ignored files */}
           <section className="settings-section">
-            <h3 className="section-title">Archivos ignorados</h3>
+            <h3 className="section-title">Ignored files</h3>
             <ul className="pattern-list">
               {files.map((file) => (
                 <li key={file} className="pattern-item">
@@ -102,15 +102,15 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 value={newFile}
                 onChange={(e) => setNewFile(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addFile()}
-                placeholder="Ej: .DS_Store"
+                placeholder="e.g. .DS_Store"
               />
-              <button className="btn-add" onClick={addFile}>+ Agregar</button>
+              <button className="btn-add" onClick={addFile}>+ Add</button>
             </div>
           </section>
 
           {/* Ignored extensions */}
           <section className="settings-section">
-            <h3 className="section-title">Extensiones ignoradas</h3>
+            <h3 className="section-title">Ignored extensions</h3>
             <ul className="pattern-list">
               {exts.map((ext) => (
                 <li key={ext} className="pattern-item">
@@ -126,16 +126,16 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 value={newExt}
                 onChange={(e) => setNewExt(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addExt()}
-                placeholder="Ej: lock"
+                placeholder="e.g. lock"
               />
-              <button className="btn-add" onClick={addExt}>+ Agregar</button>
+              <button className="btn-add" onClick={addExt}>+ Add</button>
             </div>
           </section>
         </div>
 
         <div className="modal-footer">
-          <button className="btn-cancel" onClick={onClose}>Cancelar</button>
-          <button className="btn-save" onClick={handleSave}>Guardar</button>
+          <button className="btn-cancel" onClick={onClose}>Cancel</button>
+          <button className="btn-save" onClick={handleSave}>Save</button>
         </div>
       </div>
     </div>

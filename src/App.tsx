@@ -135,7 +135,7 @@ export default function App() {
       <div className="app-titlebar">
         <span className="app-title">DiffView</span>
         <div className="titlebar-right">
-          <button className="btn-settings" onClick={() => setShowSettings(true)} title="Configuración">⚙</button>
+          <button className="btn-settings" onClick={() => setShowSettings(true)} title="Settings">⚙</button>
         </div>
       </div>
       <div className="app-tabbar">
@@ -143,13 +143,13 @@ export default function App() {
           className={`tab ${mode === "files" ? "active" : ""}`}
           onClick={() => setMode("files")}
         >
-          Archivos
+          Files
         </button>
         <button
           className={`tab ${mode === "folders" ? "active" : ""}`}
           onClick={() => setMode("folders")}
         >
-          Carpetas
+          Folders
         </button>
       </div>
 
@@ -193,18 +193,18 @@ export default function App() {
       ) : (
         <>
           <div className="folder-panels">
-            <FolderPanel label="Carpeta A" path={folderPathA} onPathChange={setFolderPathA} />
-            <FolderPanel label="Carpeta B" path={folderPathB} onPathChange={setFolderPathB} />
+            <FolderPanel label="Folder A" path={folderPathA} onPathChange={setFolderPathA} />
+            <FolderPanel label="Folder B" path={folderPathB} onPathChange={setFolderPathB} />
             <div className="folder-actions">
               <button
                 className="btn-compare"
                 onClick={handleFolderCompare}
                 disabled={!canFolderCompare || comparing}
               >
-                {comparing ? "Comparando…" : "Comparar"}
+                {comparing ? "Comparing…" : "Compare"}
               </button>
               <button className="btn-clear" onClick={handleFolderClear}>
-                Limpiar
+                Clear
               </button>
             </div>
           </div>
@@ -240,7 +240,7 @@ export default function App() {
                 <div className="diff-placeholder">
                   {folderResult
                     ? "Click a file in the tree to see its diff"
-                    : "Select two folders above, then click Comparar"}
+                    : "Select two folders above, then click Compare"}
                 </div>
               )}
             </div>

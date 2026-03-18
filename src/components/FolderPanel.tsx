@@ -21,10 +21,10 @@ export function FolderPanel({ label, path, onPathChange }: FolderPanelProps) {
     <div className="folder-panel">
       <span className="folder-label">{label}:</span>
       <span className="folder-path" title={path}>
-        {path || "No folder selected"}
+        {path || "No folder selected…"}
       </span>
       <button className="btn-open" onClick={handleOpen}>
-        Abrir…
+        Open…
       </button>
     </div>
   );
