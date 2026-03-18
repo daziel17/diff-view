@@ -24,13 +24,9 @@ function PathHeader({ label, side }: PathHeaderProps) {
 
   return (
     <div className={`path-header path-header-${side}`}>
-      {prefix && (
-        <>
-          <span className="path-prefix">{prefix}</span>
-          <span className="path-sep"> / </span>
-        </>
-      )}
-      <span className="path-file">{file}</span>
+      <span className="path-text">
+        {prefix ? `${prefix} / ` : ""}<strong>{file}</strong>
+      </span>
     </div>
   );
 }
