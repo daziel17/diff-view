@@ -11,10 +11,13 @@ interface SettingsModalProps {
 export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps) {
   const [dirs, setDirs] = useState<string[]>(settings.ignoredDirs);
   const [exts, setExts] = useState<string[]>(settings.ignoredExtensions);
+  const [files, setFiles] = useState<string[]>(settings.ignoredFiles);
   const [newDir, setNewDir] = useState("");
   const [newExt, setNewExt] = useState("");
+  const [newFile, setNewFile] = useState("");
   const dirInputRef = useRef<HTMLInputElement>(null);
   const extInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function addDir() {
     const val = newDir.trim().replace(/^\/|\/$/g, "");
@@ -34,8 +37,17 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
     }
   }
 
+  function addFile() {
+    const val = newFile.trim();
+    if (val && !files.includes(val)) {
+      setFiles([...files, val]);
+      setNewFile("");
+      fileInputRef.current?.focus();
+    }
+  }
+
   function handleSave() {
-    onSave({ ignoredDirs: dirs, ignoredExtensions: exts });
+    onSave({ ignoredDirs: dirs, ignoredExtensions: exts, ignoredFiles: files });
     onClose();
   }
 
@@ -55,12 +67,7 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
               {dirs.map((dir) => (
                 <li key={dir} className="pattern-item">
                   <span className="pattern-value">{dir}</span>
-                  <button
-                    className="btn-remove"
-                    onClick={() => setDirs(dirs.filter((d) => d !== dir))}
-                  >
-                    ×
-                  </button>
+                  <button className="btn-remove" onClick={() => setDirs(dirs.filter((d) => d !== dir))}>×</button>
                 </li>
               ))}
             </ul>
@@ -73,9 +80,31 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 onKeyDown={(e) => e.key === "Enter" && addDir()}
                 placeholder="Ej: coverage"
               />
-              <button className="btn-add" onClick={addDir}>
-                + Agregar
-              </button>
+              <button className="btn-add" onClick={addDir}>+ Agregar</button>
+            </div>
+          </section>
+
+          {/* Ignored files */}
+          <section className="settings-section">
+            <h3 className="section-title">Archivos ignorados</h3>
+            <ul className="pattern-list">
+              {files.map((file) => (
+                <li key={file} className="pattern-item">
+                  <span className="pattern-value">{file}</span>
+                  <button className="btn-remove" onClick={() => setFiles(files.filter((f) => f !== file))}>×</button>
+                </li>
+              ))}
+            </ul>
+            <div className="add-row">
+              <input
+                ref={fileInputRef}
+                className="pattern-input"
+                value={newFile}
+                onChange={(e) => setNewFile(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && addFile()}
+                placeholder="Ej: .DS_Store"
+              />
+              <button className="btn-add" onClick={addFile}>+ Agregar</button>
             </div>
           </section>
 
@@ -86,12 +115,7 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
               {exts.map((ext) => (
                 <li key={ext} className="pattern-item">
                   <span className="pattern-value">.{ext}</span>
-                  <button
-                    className="btn-remove"
-                    onClick={() => setExts(exts.filter((e) => e !== ext))}
-                  >
-                    ×
-                  </button>
+                  <button className="btn-remove" onClick={() => setExts(exts.filter((e) => e !== ext))}>×</button>
                 </li>
               ))}
             </ul>
@@ -104,9 +128,7 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 onKeyDown={(e) => e.key === "Enter" && addExt()}
                 placeholder="Ej: lock"
               />
-              <button className="btn-add" onClick={addExt}>
-                + Agregar
-              </button>
+              <button className="btn-add" onClick={addExt}>+ Agregar</button>
             </div>
           </section>
         </div>

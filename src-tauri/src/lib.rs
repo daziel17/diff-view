@@ -75,6 +75,7 @@ fn collect_files(
     relative: &Path,
     ignored_dirs: &[String],
     ignored_extensions: &[String],
+    ignored_files: &[String],
 ) -> HashMap<String, String> {
     let mut map = HashMap::new();
     let full_path = base.join(relative);
@@ -95,10 +96,13 @@ fn collect_files(
 
         if entry_path.is_dir() {
             if !ignored_dirs.iter().any(|d| d == &file_name) {
-                let sub = collect_files(base, &rel_path, ignored_dirs, ignored_extensions);
+                let sub = collect_files(base, &rel_path, ignored_dirs, ignored_extensions, ignored_files);
                 map.extend(sub);
             }
         } else {
+            if ignored_files.iter().any(|f| f == &file_name) {
+                continue;
+            }
             let ext = entry_path
                 .extension()
                 .and_then(|e| e.to_str())
@@ -140,12 +144,13 @@ fn compare_folders(
     path_b: String,
     ignored_dirs: Vec<String>,
     ignored_extensions: Vec<String>,
+    ignored_files: Vec<String>,
 ) -> Result<FolderCompareResult, String> {
     let base_a = Path::new(&path_a);
     let base_b = Path::new(&path_b);
 
-    let files_a = collect_files(base_a, Path::new(""), &ignored_dirs, &ignored_extensions);
-    let files_b = collect_files(base_b, Path::new(""), &ignored_dirs, &ignored_extensions);
+    let files_a = collect_files(base_a, Path::new(""), &ignored_dirs, &ignored_extensions, &ignored_files);
+    let files_b = collect_files(base_b, Path::new(""), &ignored_dirs, &ignored_extensions, &ignored_files);
 
     let mut tree: Vec<FileNode> = Vec::new();
     let mut stats = FolderStats { modified: 0, added: 0, removed: 0 };

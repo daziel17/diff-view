@@ -88,6 +88,7 @@ export default function App() {
         pathB: folderPathB,
         ignoredDirs: settings.ignoredDirs,
         ignoredExtensions: settings.ignoredExtensions,
+        ignoredFiles: settings.ignoredFiles,
       });
       setFolderResult(result);
     } catch (err) {
