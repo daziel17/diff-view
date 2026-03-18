@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FilePanel, FilePanelState } from "./components/FilePanel";
+import { FilePanel } from "./components/FilePanel";
+import type { FilePanelState } from "./components/FilePanel";
 import { Toolbar } from "./components/Toolbar";
 import { DiffViewer } from "./components/DiffViewer";
 import { computeDiffStats } from "./utils/computeDiffStats";
