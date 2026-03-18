@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./FileTree.css";
 
 export interface FileNode {
@@ -57,10 +57,17 @@ interface TreeNodeViewProps {
   depth: number;
   selectedPath: string | null;
   onSelect: (file: FileNode) => void;
+  collapseKey: number;
 }
 
-function TreeNodeView({ node, depth, selectedPath, onSelect }: TreeNodeViewProps) {
+function TreeNodeView({ node, depth, selectedPath, onSelect, collapseKey }: TreeNodeViewProps) {
   const [open, setOpen] = useState(true);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
+    setOpen(false);
+  }, [collapseKey]);
 
   if (node.type === "dir") {
     return (
@@ -82,6 +89,7 @@ function TreeNodeView({ node, depth, selectedPath, onSelect }: TreeNodeViewProps
               depth={depth + 1}
               selectedPath={selectedPath}
               onSelect={onSelect}
+              collapseKey={collapseKey}
             />
           ))}
       </div>
@@ -113,10 +121,20 @@ interface FileTreeProps {
 
 export function FileTree({ files, stats, selectedPath, onSelect }: FileTreeProps) {
   const tree = useMemo(() => buildTree(files), [files]);
+  const [collapseKey, setCollapseKey] = useState(0);
 
   return (
     <div className="file-tree">
-      <div className="tree-header">Explorer</div>
+      <div className="tree-header">
+        <span>Explorer</span>
+        <button
+          className="btn-collapse-all"
+          onClick={() => setCollapseKey((k) => k + 1)}
+          title="Collapse all"
+        >
+          ⊟
+        </button>
+      </div>
       <div className="tree-stats">
         <span className="stat-modified">~ {stats.modified}</span>
         <span className="stat-added">+ {stats.added}</span>
@@ -132,6 +150,7 @@ export function FileTree({ files, stats, selectedPath, onSelect }: FileTreeProps
               node={node}
               depth={0}
               selectedPath={selectedPath}
+              collapseKey={collapseKey}
               onSelect={onSelect}
             />
           ))
