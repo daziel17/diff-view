@@ -235,6 +235,10 @@ export default function App() {
                   modified={selectedDiff.contentB}
                   language={selectedDiff.language}
                   renderSideBySide={viewMode === "split"}
+                  originalPath={`${folderPathA}/${selectedFile?.path}`}
+                  modifiedPath={`${folderPathB}/${selectedFile?.path}`}
+                  originalLabel={`${folderPathA.split("/").pop()}/${selectedFile?.path}`}
+                  modifiedLabel={`${folderPathB.split("/").pop()}/${selectedFile?.path}`}
                 />
               ) : (
                 <div className="diff-placeholder">

@@ -2,8 +2,73 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-.diff-viewer > section {
-  height: 100%;
+/* ─── Path bar ────────────────────────────────────────────────────── */
+
+.diff-path-bar {
+  display: flex;
+  flex-shrink: 0;
+  background: #2d2d30;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.diff-path-bar.split {
+  flex-direction: row;
+}
+
+.diff-path-bar.unified {
+  flex-direction: row;
+}
+
+.path-header {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 12px;
+  gap: 2px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.path-header-original {
+  flex: 1;
+  border-right: 1px solid #3c3c3c;
+}
+
+.path-header-modified {
+  flex: 1;
+}
+
+.path-folder {
+  color: #858585;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.path-sep {
+  color: #555;
+  flex-shrink: 0;
+}
+
+.path-file {
+  color: #cccccc;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.path-unified-hint {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.path-folder-hint {
+  color: #858585;
 }
