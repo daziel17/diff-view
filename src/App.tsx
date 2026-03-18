@@ -132,24 +132,26 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
+      <div className="app-titlebar">
         <span className="app-title">DiffView</span>
-        <div className="app-tabs">
-          <button
-            className={`tab ${mode === "files" ? "active" : ""}`}
-            onClick={() => setMode("files")}
-          >
-            Archivos
-          </button>
-          <button
-            className={`tab ${mode === "folders" ? "active" : ""}`}
-            onClick={() => setMode("folders")}
-          >
-            Carpetas
-          </button>
+        <div className="titlebar-right">
+          <button className="btn-settings" onClick={() => setShowSettings(true)} title="Configuración">⚙</button>
         </div>
-        <button className="btn-settings" onClick={() => setShowSettings(true)}>⚙</button>
-      </header>
+      </div>
+      <div className="app-tabbar">
+        <button
+          className={`tab ${mode === "files" ? "active" : ""}`}
+          onClick={() => setMode("files")}
+        >
+          Archivos
+        </button>
+        <button
+          className={`tab ${mode === "folders" ? "active" : ""}`}
+          onClick={() => setMode("folders")}
+        >
+          Carpetas
+        </button>
+      </div>
 
       {showSettings && (
         <SettingsModal
@@ -245,6 +247,25 @@ export default function App() {
           </div>
         </>
       )}
+
+      <div className="status-bar">
+        {mode === "files" && fileStats && (
+          <>
+            <span className="status-item status-added">+{fileStats.added}</span>
+            <span className="status-item status-removed">-{fileStats.removed}</span>
+          </>
+        )}
+        {mode === "folders" && folderResult && (
+          <>
+            <span className="status-item status-modified">~ {folderResult.stats.modified} modified</span>
+            <span className="status-item status-added">+ {folderResult.stats.added} added</span>
+            <span className="status-item status-removed">- {folderResult.stats.removed} removed</span>
+          </>
+        )}
+        {!(mode === "files" && fileStats) && !(mode === "folders" && folderResult) && (
+          <span className="status-item">DiffView</span>
+        )}
+      </div>
     </div>
   );
 }

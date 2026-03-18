@@ -46,12 +46,6 @@ function buildTree(files: FileNode[]): Map<string, TreeNode> {
   return root;
 }
 
-const STATUS_ICON: Record<string, string> = {
-  modified: "~",
-  added: "+",
-  removed: "-",
-};
-
 const STATUS_CLASS: Record<string, string> = {
   modified: "status-modified",
   added: "status-added",
@@ -73,11 +67,12 @@ function TreeNodeView({ node, depth, selectedPath, onSelect }: TreeNodeViewProps
       <div className="tree-dir">
         <div
           className="tree-dir-label"
-          style={{ paddingLeft: depth * 16 }}
+          style={{ paddingLeft: 12 + depth * 16 }}
           onClick={() => setOpen((o) => !o)}
         >
           <span className="dir-arrow">{open ? "▾" : "▸"}</span>
-          <span className="dir-name">{node.name}/</span>
+          <span className="dir-icon">{open ? "📂" : "📁"}</span>
+          <span className="dir-name">{node.name}</span>
         </div>
         {open &&
           Array.from(node.children.values()).map((child) => (
@@ -99,10 +94,10 @@ function TreeNodeView({ node, depth, selectedPath, onSelect }: TreeNodeViewProps
   return (
     <div
       className={`tree-file ${STATUS_CLASS[file.status]} ${isSelected ? "selected" : ""}`}
-      style={{ paddingLeft: depth * 16 + 20 }}
+      style={{ paddingLeft: 12 + depth * 16 + 14 }}
       onClick={() => onSelect(file)}
     >
-      <span className="file-status-icon">{STATUS_ICON[file.status]}</span>
+      <span className="file-status-dot" />
       <span className="file-name">{node.name}</span>
       <span className="file-status-label">{file.status}</span>
     </div>
@@ -121,10 +116,11 @@ export function FileTree({ files, stats, selectedPath, onSelect }: FileTreeProps
 
   return (
     <div className="file-tree">
+      <div className="tree-header">Explorer</div>
       <div className="tree-stats">
-        <span className="stat-modified">~ {stats.modified} modified</span>
-        <span className="stat-added">+ {stats.added} added</span>
-        <span className="stat-removed">- {stats.removed} removed</span>
+        <span className="stat-modified">~ {stats.modified}</span>
+        <span className="stat-added">+ {stats.added}</span>
+        <span className="stat-removed">- {stats.removed}</span>
       </div>
       <div className="tree-body">
         {files.length === 0 ? (
