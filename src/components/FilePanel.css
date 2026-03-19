@@ -1,0 +1,87 @@
+.file-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  padding: 8px 12px;
+  border-right: 1px solid #3c3c3c;
+}
+
+.file-panel:last-child {
+  border-right: none;
+}
+
+.file-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.file-panel-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #858585;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.file-panel-name {
+  font-size: 12px;
+  color: #cccccc;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Consolas", monospace;
+}
+
+.btn-open {
+  background: transparent;
+  color: #cccccc;
+  border: 1px solid #3c3c3c;
+  border-radius: 2px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-open:hover {
+  background: #3c3c3c;
+}
+
+.lang-select {
+  background: #3c3c3c;
+  color: #cccccc;
+  border: 1px solid #555;
+  border-radius: 2px;
+  padding: 3px 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.file-panel-textarea {
+  flex: 1;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border: 1px solid #3c3c3c;
+  border-radius: 2px;
+  padding: 8px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 13px;
+  resize: none;
+  min-height: 120px;
+  outline: none;
+  line-height: 1.5;
+}
+
+.file-panel-textarea:focus {
+  border-color: #007acc;
+  outline: 1px solid #007acc;
+}
+
+.file-panel-textarea::placeholder {
+  color: #555;
+}

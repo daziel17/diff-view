@@ -1,0 +1,52 @@
+.diff-viewer {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Path bar ────────────────────────────────────────────────────── */
+
+.diff-path-bar {
+  display: flex;
+  flex-shrink: 0;
+  background: #2d2d30;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.diff-path-bar.split {
+  flex-direction: row;
+}
+
+.diff-path-bar.unified {
+  flex-direction: row;
+}
+
+.path-header {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.path-header-original {
+  border-right: 1px solid #3c3c3c;
+}
+
+.path-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #858585;
+  min-width: 0;
+}
+
+.path-text strong {
+  color: #cccccc;
+  font-weight: 500;
+}
